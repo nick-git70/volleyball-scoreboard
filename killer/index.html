@@ -42,7 +42,7 @@ main{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr}
 .toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.9);background:var(--kill);color:#fff;font-weight:800;font-size:max(28px,11vh);padding:.1em .6em;border-radius:.25em;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:4;white-space:nowrap;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 nav{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 2vh);transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--bar);padding:8px;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.4);z-index:2}
-button{font:700 18px/1 inherit;font-family:inherit;color:#fff;background:#232a35;border:0;border-radius:12px;min-height:46px;padding:0 14px;cursor:pointer}
+button{white-space:nowrap;font:700 18px/1 inherit;font-family:inherit;color:#fff;background:#232a35;border:0;border-radius:12px;min-height:46px;padding:0 14px;cursor:pointer}
 button:active{background:#39424f}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button:disabled{opacity:.35}

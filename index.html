@@ -32,7 +32,7 @@ main{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr}
 .tag{position:absolute;bottom:calc(16vh + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:max(16px,5.5vh);background:#fff;color:#000;padding:.05em .5em;border-radius:.3em;opacity:0;transition:opacity .2s}
 .tag.on{opacity:1}
 nav{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 2vh);transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--bar);padding:8px;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.4);z-index:2}
-button{font:700 18px/1 inherit;font-family:inherit;color:#fff;background:#232a35;border:0;border-radius:12px;min-height:48px;padding:0 16px;cursor:pointer}
+button{white-space:nowrap;font:700 18px/1 inherit;font-family:inherit;color:#fff;background:#232a35;border:0;border-radius:12px;min-height:48px;padding:0 16px;cursor:pointer}
 button:active{background:#39424f}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button:disabled{opacity:.35}
