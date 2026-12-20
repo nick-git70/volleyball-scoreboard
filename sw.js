@@ -1,6 +1,7 @@
-// Caches the app so it opens with no signal in the sports hall.
-const CACHE = 'scrimmage-v1';
-const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/bc-600.woff2', 'fonts/bc-800.woff2'];
+// Caches both apps (scoreboard and killer) so it opens with no signal in the sports hall.
+const CACHE = 'scoreboards-v2';
+const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/bc-600.woff2', 'fonts/bc-800.woff2',
+  'killer/', 'killer/index.html', 'killer/manifest.json', 'killer/icon-180.png', 'killer/icon-192.png', 'killer/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

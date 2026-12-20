@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Killer">
+<meta name="theme-color" content="#000000">
+<title>Volleyball killer score</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(../fonts/bc-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(../fonts/bc-800.woff2) format("woff2")}
+:root{--bar:#0d1117;--kill:#e0102f;font-family:"Barlow Condensed",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+main{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr}
+.side{position:relative;display:grid;place-items:center;cursor:pointer;transition:filter .12s;box-shadow:inset 0 0 0 0 var(--kill)}
+.side.L{padding-left:env(safe-area-inset-left)}.side.R{padding-right:env(safe-area-inset-right)}
+.side.flash{filter:brightness(1.25)}
+.side.zone{box-shadow:inset 0 0 0 max(8px,2.4vh) var(--kill)}
+.side.zone.L{box-shadow:inset max(8px,2.4vh) 0 0 0 var(--kill),inset 0 max(8px,2.4vh) 0 0 var(--kill),inset 0 calc(-1*max(8px,2.4vh)) 0 0 var(--kill)}
+.side.zone.R{box-shadow:inset calc(-1*max(8px,2.4vh)) 0 0 0 var(--kill),inset 0 max(8px,2.4vh) 0 0 var(--kill),inset 0 calc(-1*max(8px,2.4vh)) 0 0 var(--kill)}
+.score{font-weight:800;font-size:min(58vh,34vw);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-shadow:0 .03em 0 rgba(0,0,0,.18);margin-top:-8vh}
+.name{position:absolute;top:calc(env(safe-area-inset-top) + 3.5vh);left:50%;transform:translateX(-50%);width:64%;text-align:center;font:600 max(18px,6vh)/1.1 inherit;font-family:inherit;color:#fff;background:transparent;border:0;border-bottom:2px solid rgba(255,255,255,.25);padding:.15em .2em;outline:none;user-select:text;-webkit-user-select:text}
+.name:focus{border-bottom-color:#fff;background:rgba(0,0,0,.15)}
+.serve{position:absolute;top:calc(env(safe-area-inset-top) + 4.5vh);width:max(14px,3.2vh);height:max(14px,3.2vh);border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25);opacity:0;transition:opacity .2s}
+.L .serve{left:calc(env(safe-area-inset-left) + 5vw)}.R .serve{right:calc(env(safe-area-inset-right) + 5vw)}
+.side.serving .serve{opacity:1}
+.tag{position:absolute;top:calc(env(safe-area-inset-top) + 15vh);left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:max(16px,5vh);padding:.05em .5em;border-radius:.3em;opacity:0;transition:opacity .2s;background:#fff;color:#000}
+.tag.on{opacity:1}
+.tag.k{background:var(--kill);color:#fff}
+.blunder{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 3vh);font-size:17px;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.5)}
+.L .blunder{left:calc(env(safe-area-inset-left) + 3vw)}.R .blunder{right:calc(env(safe-area-inset-right) + 3vw)}
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.9);background:var(--kill);color:#fff;font-weight:800;font-size:max(28px,11vh);padding:.1em .6em;border-radius:.25em;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:4;white-space:nowrap;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+nav{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 2vh);transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--bar);padding:8px;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.4);z-index:2}
+button{font:700 18px/1 inherit;font-family:inherit;color:#fff;background:#232a35;border:0;border-radius:12px;min-height:46px;padding:0 14px;cursor:pointer}
+button:active{background:#39424f}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.35}
+#undo{background:#fff;color:#000;font-size:22px;min-width:110px}
+#undo:active{background:#d9d9d9}
+.divider{position:fixed;top:0;bottom:0;left:50%;width:4px;margin-left:-2px;background:#000;opacity:.35;pointer-events:none}
+.rule{position:fixed;top:calc(env(safe-area-inset-top) + 1vh);left:50%;transform:translateX(-50%);background:var(--bar);font-size:15px;font-weight:600;padding:3px 12px;border-radius:99px;white-space:nowrap;z-index:2;pointer-events:none;opacity:.85}
+.dlg{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.65);z-index:5;padding:12px}
+.dlg.on{display:grid}
+.box{background:var(--bar);padding:18px 22px;border-radius:18px;text-align:center;max-width:94vw;max-height:94vh;overflow:auto}
+.box p{margin:0 0 14px;font-size:24px;font-weight:600}
+.box h2{margin:0 0 10px;font-size:26px}
+.row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.row label{display:grid;gap:4px;font-size:17px;font-weight:600}
+.row input{width:84px;font:700 24px/1 inherit;font-family:inherit;text-align:center;padding:8px;border-radius:10px;border:2px solid #39424f;background:#000;color:#fff}
+.presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.presets button{font-size:16px;min-height:40px}
+.err{color:#ff8a8a;min-height:20px;font-size:16px;margin-bottom:8px}
+.box .act button{margin:0 5px;min-width:110px}
+.danger{background:#d7263d}
+.go{background:#fff;color:#000}
+#rotate{position:fixed;inset:0;display:none;place-items:center;text-align:center;background:#000;font-size:28px;font-weight:600;padding:24px;z-index:9}
+@media (orientation:portrait) and (max-width:600px){#rotate{display:grid}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section class="side L" id="L" aria-label="Left team wins the rally">
+    <span class="serve"></span>
+    <input class="name" id="nL" value="Blue" maxlength="16" aria-label="Left team name">
+    <div class="tag" id="tL"></div>
+    <div class="score" id="sL">18</div>
+    <button class="blunder" id="bL">Blunder</button>
+  </section>
+  <section class="side R" id="R" aria-label="Right team wins the rally">
+    <span class="serve"></span>
+    <input class="name" id="nR" value="Orange" maxlength="16" aria-label="Right team name">
+    <div class="tag" id="tR"></div>
+    <div class="score" id="sR">18</div>
+    <button class="blunder" id="bR">Blunder</button>
+  </section>
+</main>
+<div class="divider"></div>
+<div class="rule" id="rule"></div>
+<div class="toast" id="toast"></div>
+<nav>
+  <button id="swap" aria-label="Swap sides">⇄ Swap</button>
+  <button id="undo">↶ Undo</button>
+  <button id="set">Rules</button>
+  <button id="reset">Restart</button>
+</nav>
+
+<div class="dlg" id="dReset"><div class="box"><p id="resetMsg">Restart at 18–18?</p><div class="act"><button data-close>Cancel</button><button class="danger" id="yes">Restart</button></div></div></div>
+
+<div class="dlg" id="dSet"><form class="box" id="fSet">
+  <h2>Killer rules</h2>
+  <div class="presets">
+    <button type="button" data-p="18,23,25">18 · 23 · 25</button>
+    <button type="button" data-p="18,22,25">18 · 22 · 25</button>
+    <button type="button" data-p="18,21,25">18 · 21 · 25</button>
+  </div>
+  <div class="row">
+    <label>Start / back to<input id="iStart" type="number" inputmode="numeric" min="0" max="98"></label>
+    <label>Killer from<input id="iKill" type="number" inputmode="numeric" min="1" max="98"></label>
+    <label>Win at<input id="iWin" type="number" inputmode="numeric" min="2" max="99"></label>
+  </div>
+  <div class="err" id="err"></div>
+  <div class="act"><button type="button" data-close>Cancel</button><button class="go" type="submit">Save &amp; restart</button></div>
+</form></div>
+
+<div id="rotate">Turn your phone sideways<br>to keep score</div>
+
+<script>
+{
+const KEY='vb-killer-v1';
+const $=id=>document.getElementById(id);
+const other=k=>k==='L'?'R':'L';
+let st={
+  cfg:{start:18,kill:23,win:25},
+  L:{n:'Blue',s:18,c:'#1456c8'},R:{n:'Orange',s:18,c:'#f26a1b'},
+  srv:null,h:[]
+};
+
+function load(){
+  try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.L&&x.cfg)st=x}catch(e){}
+  if(!Array.isArray(st.h))st.h=[];
+  render();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+// undo restores a full snapshot of the scores, so resets come back exactly
+function snap(){return{L:st.L.s,R:st.R.s,srv:st.srv}}
+function won(){const w=st.cfg.win;return st.L.s>=w?'L':st.R.s>=w?'R':null}
+
+function render(){
+  const c=st.cfg,w=won();
+  $('rule').textContent=`Start ${c.start} · killer from ${c.kill} · win at ${c.win}`;
+  for(const k of['L','R']){
+    $('s'+k).textContent=st[k].s;
+    if(document.activeElement!==$('n'+k))$('n'+k).value=st[k].n;
+    const el=$(k);
+    el.style.background=st[k].c;
+    el.classList.toggle('serving',st.srv===k&&!w);
+    const zone=!w&&st[k].s>=c.kill;
+    el.classList.toggle('zone',zone);
+    const t=$('t'+k);
+    t.textContent=w===k?'Set won':zone?(st[k].s===c.win-1?'Set point · killer':'Killer'):'';
+    t.className='tag'+(t.textContent?' on':'')+(zone?' k':'');
+    $('b'+k).disabled=!!w;
+  }
+  $('undo').disabled=!st.h.length;
+  save();
+}
+
+let tt;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1400)}
+function flash(k){const el=$(k);el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),130)}
+function buzz(ms){if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+
+// k wins the rally. The other team, if in the killer zone, drops back to start.
+function rally(k,blunder){
+  if(won())return;
+  const o=other(k),c=st.cfg;
+  st.h.push(snap());
+  st[k].s++;st.srv=k;
+  let msg='';
+  if(blunder){st[o].s=c.start;msg=`${st[o].n||'Team'} blunder · back to ${c.start}`}
+  else if(st[o].s>=c.kill){st[o].s=c.start;msg=`${st[o].n||'Team'} back to ${c.start}`}
+  render();flash(k);
+  if(won()===k){toast(`${st[k].n||'Team'} win!`);buzz([40,60,40])}
+  else if(msg){toast(msg);buzz([30,50,30])}
+  else buzz(15);
+}
+function undo(){
+  const u=st.h.pop();if(!u)return;
+  st.L.s=u.L;st.R.s=u.R;st.srv=u.srv;render();
+}
+function swap(){
+  const t=st.L;st.L=st.R;st.R=t;
+  const f=x=>x==='L'?'R':x==='R'?'L':null;
+  st.srv=f(st.srv);
+  st.h=st.h.map(u=>({L:u.R,R:u.L,srv:f(u.srv)}));
+  render();
+}
+function restart(){st.L.s=st.R.s=st.cfg.start;st.h=[];st.srv=null;render()}
+
+for(const k of['L','R']){
+  $(k).addEventListener('pointerdown',e=>{
+    if(e.target.closest('.name,.blunder'))return;
+    if(document.activeElement&&document.activeElement.classList.contains('name')){document.activeElement.blur();return}
+    e.preventDefault();rally(k);
+  });
+  $('b'+k).addEventListener('pointerdown',e=>e.stopPropagation());
+  // a blunder by this team loses them the rally and sends them back to start
+  $('b'+k).addEventListener('click',()=>rally(other(k),true));
+  $('n'+k).addEventListener('input',e=>{st[k].n=e.target.value;save()});
+  $('n'+k).addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+}
+$('undo').addEventListener('click',undo);
+$('swap').addEventListener('click',swap);
+$('reset').addEventListener('click',()=>{$('resetMsg').textContent=`Restart at ${st.cfg.start}–${st.cfg.start}?`;$('dReset').classList.add('on')});
+$('yes').addEventListener('click',()=>{restart();$('dReset').classList.remove('on')});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.dlg').classList.remove('on')));
+
+// rules dialog
+function fill(a,b,c){$('iStart').value=a;$('iKill').value=b;$('iWin').value=c;$('err').textContent=''}
+$('set').addEventListener('click',()=>{fill(st.cfg.start,st.cfg.kill,st.cfg.win);$('dSet').classList.add('on')});
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>fill(...b.dataset.p.split(','))));
+$('fSet').addEventListener('submit',e=>{
+  e.preventDefault();
+  const s=+$('iStart').value,k=+$('iKill').value,w=+$('iWin').value;
+  if(![s,k,w].every(Number.isInteger)){$('err').textContent='Use whole numbers.';return}
+  if(!(s<k&&k<w)){$('err').textContent='Start must be below killer, and killer below win.';return}
+  st.cfg={start:s,kill:k,win:w};restart();$('dSet').classList.remove('on');
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||document.querySelector('.dlg.on'))return;
+  if(e.key==='ArrowLeft')rally('L');else if(e.key==='ArrowRight')rally('R');
+  else if(e.key==='Backspace'||(e.key==='z'&&(e.metaKey||e.ctrlKey)))undo();
+});
+document.addEventListener('dblclick',e=>e.preventDefault());
+
+let lock=null;
+async function wake(){try{if(navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}catch(e){}}
+document.addEventListener('pointerdown',wake);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+
+load();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
