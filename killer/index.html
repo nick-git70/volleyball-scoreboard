@@ -160,18 +160,24 @@ function flash(k){const el=$(k);el.classList.add('flash');setTimeout(()=>el.clas
 function buzz(ms){if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
 
 // k wins the rally. The other team, if in the killer zone, drops back to start.
-function rally(k,blunder){
+function rally(k){
   if(won())return;
   const o=other(k),c=st.cfg;
   st.h.push(snap());
   st[k].s++;st.srv=k;
   let msg='';
-  if(blunder){st[o].s=c.start;msg=`${st[o].n||'Team'} blunder · back to ${c.start}`}
-  else if(st[o].s>=c.kill){st[o].s=c.start;msg=`${st[o].n||'Team'} back to ${c.start}`}
+  if(st[o].s>=c.kill){st[o].s=c.start;msg=`${st[o].n||'Team'} back to ${c.start}`}
   render();flash(k);
   if(won()===k){toast(`${st[k].n||'Team'} win!`);buzz([40,60,40])}
   else if(msg){toast(msg);buzz([30,50,30])}
   else buzz(15);
+}
+// a blunder sends team k straight back to start; no point to anyone
+function blunder(k){
+  if(won()||st[k].s===st.cfg.start)return;
+  st.h.push(snap());
+  st[k].s=st.cfg.start;
+  render();toast(`${st[k].n||'Team'} blunder · back to ${st.cfg.start}`);buzz([30,50,30]);
 }
 function undo(){
   const u=st.h.pop();if(!u)return;
@@ -193,8 +199,7 @@ for(const k of['L','R']){
     e.preventDefault();rally(k);
   });
   $('b'+k).addEventListener('pointerdown',e=>e.stopPropagation());
-  // a blunder by this team loses them the rally and sends them back to start
-  $('b'+k).addEventListener('click',()=>rally(other(k),true));
+  $('b'+k).addEventListener('click',()=>blunder(k));
   $('n'+k).addEventListener('input',e=>{st[k].n=e.target.value;save()});
   $('n'+k).addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 }
