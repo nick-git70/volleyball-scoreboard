@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Volleyball scrimmage score</title>
+<meta name="apple-mobile-web-app-title" content="Scrimmage">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/bc-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(fonts/bc-800.woff2) format("woff2")}
+:root{--l:#1456c8;--r:#f26a1b;--bar:#0d1117;font-family:"Barlow Condensed",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+main{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr}
+.side{position:relative;display:grid;place-items:center;cursor:pointer;padding:env(safe-area-inset-top) 0 0;transition:filter .12s}
+.side.L{background:var(--l);padding-left:env(safe-area-inset-left)}
+.side.R{background:var(--r);padding-right:env(safe-area-inset-right)}
+.side.flash{filter:brightness(1.25)}
+.score{font-weight:800;font-size:min(62vh,36vw);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-shadow:0 .03em 0 rgba(0,0,0,.18);margin-top:-6vh}
+.name{position:absolute;top:calc(env(safe-area-inset-top) + 2.5vh);left:50%;transform:translateX(-50%);width:70%;text-align:center;font:600 max(18px,6vh)/1.1 inherit;font-family:inherit;color:#fff;background:transparent;border:0;border-bottom:2px solid rgba(255,255,255,.25);padding:.15em .2em;outline:none;user-select:text;-webkit-user-select:text}
+.name:focus{border-bottom-color:#fff;background:rgba(0,0,0,.15)}
+.serve{position:absolute;top:calc(env(safe-area-inset-top) + 3.5vh);width:max(14px,3.2vh);height:max(14px,3.2vh);border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.25);opacity:0;transition:opacity .2s}
+.L .serve{left:calc(env(safe-area-inset-left) + 4vw)}.R .serve{right:calc(env(safe-area-inset-right) + 4vw)}
+.side.serving .serve{opacity:1}
+.tag{position:absolute;bottom:calc(16vh + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:max(16px,5.5vh);background:#fff;color:#000;padding:.05em .5em;border-radius:.3em;opacity:0;transition:opacity .2s}
+.tag.on{opacity:1}
+nav{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 2vh);transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--bar);padding:8px;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.4);z-index:2}
+button{font:700 18px/1 inherit;font-family:inherit;color:#fff;background:#232a35;border:0;border-radius:12px;min-height:48px;padding:0 16px;cursor:pointer}
+button:active{background:#39424f}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.35}
+#undo{background:#fff;color:#000;font-size:22px;min-width:120px}
+#undo:active{background:#d9d9d9}
+.divider{position:fixed;top:0;bottom:0;left:50%;width:4px;margin-left:-2px;background:#000;opacity:.35;pointer-events:none}
+.dlg{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.6);z-index:5}
+.dlg.on{display:grid}
+.dlg div{background:var(--bar);padding:22px;border-radius:18px;text-align:center;max-width:90vw}
+.dlg p{margin:0 0 16px;font-size:24px;font-weight:600}
+.dlg button{margin:0 6px;min-width:110px}
+#yes{background:#d7263d}
+#rotate{position:fixed;inset:0;display:none;place-items:center;text-align:center;background:#000;font-size:28px;font-weight:600;padding:24px;z-index:9}
+@media (orientation:portrait) and (max-width:600px){#rotate{display:grid}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section class="side L" id="L" aria-label="Add point to left team">
+    <span class="serve"></span>
+    <input class="name" id="nL" value="Blue" maxlength="16" aria-label="Left team name">
+    <div class="score" id="sL">0</div>
+    <div class="tag" id="tL"></div>
+  </section>
+  <section class="side R" id="R" aria-label="Add point to right team">
+    <span class="serve"></span>
+    <input class="name" id="nR" value="Orange" maxlength="16" aria-label="Right team name">
+    <div class="score" id="sR">0</div>
+    <div class="tag" id="tR"></div>
+  </section>
+</main>
+<div class="divider"></div>
+<nav>
+  <button id="swap" aria-label="Swap sides">⇄ Swap</button>
+  <button id="undo">↶ Undo</button>
+  <button id="reset">Reset</button>
+</nav>
+<div class="dlg" id="dlg"><div><p>Reset the score to 0–0?</p><button id="no">Cancel</button><button id="yes">Reset</button></div></div>
+<div id="rotate">Turn your phone sideways<br>to keep score</div>
+
+<script>
+{
+const KEY='vb-scrimmage-v1', TARGET=25;
+const $=id=>document.getElementById(id);
+let st={L:{n:'Blue',s:0,c:'#1456c8'},R:{n:'Orange',s:0,c:'#f26a1b'},h:[],srv:null};
+
+function load(){
+  try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.L)st=x}catch(e){}
+  if(!Array.isArray(st.h))st.h=[];
+  render();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+
+function status(){
+  const a=st.L.s,b=st.R.s,hi=Math.max(a,b),lead=a>b?'L':b>a?'R':null;
+  if(hi>=TARGET&&Math.abs(a-b)>=2)return{w:lead};
+  if(lead&&hi>=TARGET-1&&Math.abs(a-b)>=1)return{sp:lead};
+  return{};
+}
+function render(){
+  for(const k of['L','R']){
+    $('s'+k).textContent=st[k].s;
+    if(document.activeElement!==$('n'+k))$('n'+k).value=st[k].n;
+    $(k).style.background=st[k].c;
+    $(k).classList.toggle('serving',st.srv===k);
+  }
+  const x=status();
+  for(const k of['L','R']){
+    const t=$('t'+k);
+    t.textContent=x.w===k?'Set won':x.sp===k?'Set point':'';
+    t.classList.toggle('on',!!t.textContent);
+  }
+  $('undo').disabled=!st.h.length;
+  save();
+}
+function point(k){
+  st.h.push({k,srv:st.srv});
+  st[k].s++;st.srv=k;
+  render();
+  const el=$(k);el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),130);
+  if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
+}
+function undo(){
+  const u=st.h.pop();if(!u)return;
+  st[u.k].s=Math.max(0,st[u.k].s-1);st.srv=u.srv;render();
+}
+function swap(){
+  // move teams to the other side; history keys follow the team
+  const t=st.L;st.L=st.R;st.R=t;
+  st.srv=st.srv==='L'?'R':st.srv==='R'?'L':null;
+  st.h=st.h.map(u=>({k:u.k==='L'?'R':'L',srv:u.srv==='L'?'R':u.srv==='R'?'L':null}));
+  render();
+}
+function reset(){st.L.s=0;st.R.s=0;st.h=[];st.srv=null;render()}
+
+for(const k of['L','R']){
+  $(k).addEventListener('pointerdown',e=>{
+    if(e.target.classList.contains('name'))return;
+    if(document.activeElement&&document.activeElement.classList.contains('name')){document.activeElement.blur();return}
+    e.preventDefault();point(k);
+  });
+  $('n'+k).addEventListener('input',e=>{st[k].n=e.target.value;save()});
+  $('n'+k).addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+}
+$('undo').addEventListener('click',undo);
+$('swap').addEventListener('click',swap);
+$('reset').addEventListener('click',()=>$('dlg').classList.add('on'));
+$('no').addEventListener('click',()=>$('dlg').classList.remove('on'));
+$('yes').addEventListener('click',()=>{reset();$('dlg').classList.remove('on')});
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowLeft')point('L');else if(e.key==='ArrowRight')point('R');
+  else if(e.key==='Backspace'||(e.key==='z'&&(e.metaKey||e.ctrlKey)))undo();
+});
+document.addEventListener('dblclick',e=>e.preventDefault());
+
+// keep the screen awake where allowed
+let lock=null;
+async function wake(){try{if(navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}catch(e){}}
+document.addEventListener('pointerdown',wake,{once:false});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+
+load();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
