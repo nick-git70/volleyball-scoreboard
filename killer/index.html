@@ -22,9 +22,10 @@ main{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr}
 .side{position:relative;display:grid;place-items:center;cursor:pointer;transition:filter .12s;box-shadow:inset 0 0 0 0 var(--kill)}
 .side.L{padding-left:env(safe-area-inset-left)}.side.R{padding-right:env(safe-area-inset-right)}
 .side.flash{filter:brightness(1.25)}
-.side.zone{box-shadow:inset 0 0 0 max(8px,2.4vh) var(--kill)}
-.side.zone.L{box-shadow:inset max(8px,2.4vh) 0 0 0 var(--kill),inset 0 max(8px,2.4vh) 0 0 var(--kill),inset 0 calc(-1*max(8px,2.4vh)) 0 0 var(--kill)}
-.side.zone.R{box-shadow:inset calc(-1*max(8px,2.4vh)) 0 0 0 var(--kill),inset 0 max(8px,2.4vh) 0 0 var(--kill),inset 0 calc(-1*max(8px,2.4vh)) 0 0 var(--kill)}
+.side::after{content:"";position:absolute;inset:0;border:max(10px,3vh) solid var(--kill);pointer-events:none;opacity:0;transition:opacity .2s}
+.side.L::after{border-right:0}.side.R::after{border-left:0}
+.side.zone::after{opacity:1;animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:1}to{opacity:.08}}
 .score{font-weight:800;font-size:min(58vh,34vw);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-shadow:0 .03em 0 rgba(0,0,0,.18);margin-top:-8vh}
 .name{position:absolute;top:calc(env(safe-area-inset-top) + 3.5vh);left:50%;transform:translateX(-50%);width:64%;text-align:center;font:600 max(18px,6vh)/1.1 inherit;font-family:inherit;color:#fff;background:transparent;border:0;border-bottom:2px solid rgba(255,255,255,.25);padding:.15em .2em;outline:none;user-select:text;-webkit-user-select:text}
 .name:focus{border-bottom-color:#fff;background:rgba(0,0,0,.15)}
@@ -63,7 +64,7 @@ button:disabled{opacity:.35}
 .go{background:#fff;color:#000}
 #rotate{position:fixed;inset:0;display:none;place-items:center;text-align:center;background:#000;font-size:28px;font-weight:600;padding:24px;z-index:9}
 @media (orientation:portrait) and (max-width:600px){#rotate{display:grid}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.side.zone::after{animation:none}}
 </style>
 </head>
 <body>

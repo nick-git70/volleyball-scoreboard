@@ -1,5 +1,5 @@
 // Caches both apps (scoreboard and killer) so it opens with no signal in the sports hall.
-const CACHE = 'scoreboards-v3';
+const CACHE = 'scoreboards-v4';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/bc-600.woff2', 'fonts/bc-800.woff2',
   'killer/', 'killer/index.html', 'killer/manifest.json', 'killer/icon-180.png', 'killer/icon-192.png', 'killer/icon-512.png'];
 self.addEventListener('install', e => {
